@@ -22,7 +22,6 @@ class PanelSection extends StatefulWidget {
 }
 
 class _PanelSectionState extends State<PanelSection> {
-
   @override
   void initState() {
     super.initState();
@@ -52,7 +51,7 @@ class _PanelSectionState extends State<PanelSection> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: Image.asset(
-                  'assets/images/modal_oficina.png',
+                  'assets/images/modal_pagamento.png',
                   fit: BoxFit.contain,
                   width: double.infinity,
                 ),
@@ -208,11 +207,8 @@ class _PanelSectionState extends State<PanelSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildReformaTributariaButton(),
-
             const SizedBox(height: 20),
-
             const BasicTitle(text: "Painel de bordo"),
-
             BasicCard(
               fullWidth: true,
               customTitle: Row(

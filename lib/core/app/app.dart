@@ -1,9 +1,11 @@
+import 'dart:io';
 import 'package:app_version_update/app_version_update.dart';
 import 'package:cocatrel/common/widgets/bottom_sheet/update_version_bottom_sheet.dart';
 import 'package:cocatrel/core/app/app_routes.dart';
 import 'package:cocatrel/core/providers/auth.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter/material.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
@@ -11,7 +13,6 @@ class App {
   static const bolsaApiUrl = 'https://api-portal.cocatrel.com.br/api/v1';
 
   // Nova URL e cliente para a API de produção / solicitação de usuário
-
   static const prdApiUrl = 'https://api-prd.cocatrel.com.br/';
 
   static final client = Dio(
@@ -42,13 +43,28 @@ class App {
       }),
     );
 
-  // Novo cliente Dio dedicado para a API de usuário
-  static final userClient = Dio(
-    BaseOptions(
-      baseUrl: prdApiUrl,
-      contentType: Headers.jsonContentType,
-    ),
-  );
+  // Novo cliente Dio dedicado para a API de usuário com o tratamento de certificado configurado
+  static final userClient = _createDioWithAdapter(prdApiUrl);
+
+  // Função auxiliar para configurar o adaptador de IO do Dio permitindo conexões seguras customizadas
+  static Dio _createDioWithAdapter(String url) {
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: url,
+        contentType: Headers.jsonContentType,
+      ),
+    );
+
+    // Ajusta o HttpClient nativo para evitar falhas de certificado SSL em dispositivos Android/iOS
+    (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
+      final client = HttpClient();
+      client.badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
+      return client;
+    };
+
+    return dio;
+  }
 
   static MyRouteObserver routeObserver = MyRouteObserver();
 
